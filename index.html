@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cofrinho Nexus - Edição Premium</title>
+    <style>
+        :root {
+            --bg-principal: #0b0f19;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --texto: #f8fafc;
+            --texto-secundario: #94a3b8;
+            --accent: #38bdf8;
+            --sucesso: #4ade80;
+            --perigo: #f87171;
+            --ouro: #fbbf24;
+            --borda-glow: rgba(56, 189, 248, 0.2);
+        }
+
+        /* TELA DE CARREGAMENTO ULTRA PREMIUM */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: radial-gradient(circle at center, #1e1b4b 0%, #020617 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), transform 0.6s ease;
+        }
+
+        .loader-logo {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            position: relative;
+            animation: flutuarEBrilhar 2s ease-in-out infinite;
+        }
+
+        /* Aura de brilho neon atrás do emoji */
+        .loader-logo::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: var(--accent);
+            border-radius: 50%;
+            filter: blur(40px);
+            opacity: 0.6;
+            z-index: -1;
+            animation: pulsarGlow 2s ease-in-out infinite;
+        }
+
+        .loader-titulo {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            color: var(--texto);
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+            letter-spacing: 1.5px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .loader-sub {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            color: var(--accent);
+            font-size: 0.85rem;
+            margin-bottom: 35px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 600;
+        }
+
+        .loader-barra-bg {
+            width: 240px;
+            height: 6px;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .loader-barra-preenchida {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #0284c7, var(--accent), var(--sucesso));
+            border-radius: 20px;
+            box-shadow: 0 0 15px var(--accent);
+            animation: carregarBarra 5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            position: relative;
+        }
+
+        /* Efeito de reflexo correndo na barra */
+        .loader-barra-preenchida::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: ondaBrilho 1.5s infinite;
+        }
+
+        @keyframes flutuarEBrilhar {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-12px) scale(1.05); }
+        }
+
+        @keyframes pulsarGlow {
+            0%, 100% { opacity: 0.4; transform: translate(-50%, -50%) scale(0.9); }
+            50% { opacity: 0.7; transform: translate(-50%, -50%) scale(1.2); }
+        }
+
+        @keyframes carregarBarra {
+            0% { width: 0%; }
+            20% { width: 15%; }
+            40% { width: 45%; }
+            70% { width: 80%; }
+            100% { width: 100%; }
+        }
+
+        @keyframes ondaBrilho {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* ESTILOS DO APP PRINCIPAL */
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: radial-gradient(circle at top right, #1e1b4b 0%, #0f172a 50%, #020617 100%);
+            background-attachment: fixed;
+            color: var(--texto);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease-out;
+        }
+
+        .app-visivel {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2rem;
+            color: var(--texto);
+            background: linear-gradient(135deg, #fff 30%, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+            font-weight: 800;
+        }
+
+        header p {
+            margin: 6px 0 0 0;
+            color: var(--texto-secundario);
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+
+        .card-criar, .card-guardar, .card-estimativa {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card-criar:hover, .card-guardar:hover, .card-estimativa:hover {
+            border-color: var(--borda-glow);
+            box-shadow: 0 12px 40px 0 rgba(56, 189, 248, 0.1);
+        }
+
+        h3 {
+            margin-top: 0;
+            margin-bottom: 18px;
+            font-size: 1.15rem;
+            color: var(--texto);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .campo-total {
+            grid-column: span 2;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 0.8rem;
+            color: var(--texto-secundario);
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        input, select {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 12px;
+            border-radius: 10px;
+            color: var(--texto);
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent);
+            background: rgba(15, 23, 42, 0.9);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--accent), #0284c7);
+            color: #020617;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.2);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.4);
+            filter: brightness(1.1);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-guardar {
+            background: linear-gradient(135deg, var(--sucesso), #16a34a);
+            color: #020617;
+            box-shadow: 0 4px 15px rgba(74, 222, 128, 0.2);
+        }
+        .btn-guardar:hover {
+            box-shadow: 0 6px 20px rgba(74, 222, 128, 0.4);
+        }
+
+        .btn-estimar {
+            background: linear-gradient(135deg, var(--ouro), #d97706);
+            color: #020617;
+            box-shadow: 0 4px 15px rgba(251, 191, 36, 0.2);
+        }
+        .btn-estimar:hover {
+            box-shadow: 0 6px 20px rgba(251, 191, 36, 0.4);
+        }
+
+        .resultado-box {
+            margin-top: 18px;
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 12px;
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            display: none;
+            text-align: center;
+            animation: abrirSuave 0.3s ease-out;
+        }
+
+        @keyframes abrirSuave {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .resultado-val {
+            font-size: 1.6rem;
+            color: var(--ouro);
+            font-weight: 800;
+            margin-top: 8px;
+            text-shadow: 0 0 15px rgba(251, 191, 36, 0.3);
+        }
+
+        .lista-metas h3 {
+            color: var(--texto-secundario);
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .meta-item {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            position: relative;
+            transition: all 0.3s ease;
+            animation: deslizarUp 0.4s ease-out;
+        }
+
+        @keyframes deslizarUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .meta-item:hover {
+            border-color: rgba(74, 222, 128, 0.2);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        .meta-topo {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .meta-nome {
+            font-weight: 700;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+        }
+
+        .meta-valores {
+            text-align: right;
+            font-size: 0.9rem;
+        }
+
+        .meta-atual {
+            color: var(--sucesso);
+            font-weight: 700;
+        }
+
+        .meta-alvo {
+            color: var(--texto-secundario);
+        }
+
+        .barra-progresso-bg {
+            background: #0f172a;
+            height: 12px;
+            border-radius: 6px;
+            width: 100%;
+            overflow: hidden;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .barra-progresso-preenchida {
+            background: linear-gradient(90deg, #0284c7, var(--sucesso));
+            height: 100%;
+            width: 0%;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+        }
+
+        .meta-detalhes {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--texto-secundario);
+            align-items: center;
+        }
+
+        .btn-deletar {
+            background: transparent;
+            color: var(--perigo);
+            border: none;
+            padding: 0;
+            font-size: 0.8rem;
+            width: auto;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            box-shadow: none;
+            transition: color 0.2s;
+        }
+
+        .btn-deletar:hover {
+            color: #ef4444;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .sem-metas {
+            text-align: center;
+            color: var(--texto-secundario);
+            padding: 35px;
+            border: 2px dashed rgba(255,255,255,0.1);
+            border-radius: 16px;
+            background: rgba(15, 23, 42, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+<!-- TELA DE CARREGAMENTO INTELIGENTE TURBO NEON -->
+<div id="loading-screen">
+    <div class="loader-logo">🎯</div>
+    <div class="loader-titulo">Nexus Cofrinho</div>
+    <div class="loader-sub">Acessando Conta Digital...</div>
+    <div class="loader-barra-bg">
+        <div class="loader-barra-preenchida"></div>
+    </div>
+</div>
+
+<!-- CONTAINER PRINCIPAL -->
+<div class="app-container" id="appContainer">
+    <header>
+        <h1>🎯 Cofrinho Nexus</h1>
+        <p>Gerenciador de Metas Inteligente</p>
+    </header>
+
+    <!-- SIMULADOR (LOGICA EXATA MANTIDA) -->
+    <div class="card-estimativa">
+        <h3>📊 Simular quanto vou ter</h3>
+        <div class="grid-inputs">
+            <div class="campo-total">
+                <label for="estValoresSoltos">Valores aleatórios que você costuma colocar:</label>
+                <input type="text" id="estValoresSoltos" placeholder="Ex: 2, 5 (vai calcular a média)">
+            </div>
+            
+            <div class="campo-total" style="margin-top: 10px;">
+                <label for="estIntervaloDias">Com qual frequência você bota esses valores?</label>
+                <select id="estIntervaloDias">
+                    <option value="1">Todo dia (1 em 1 dia)</option>
+                    <option value="2" selected>A cada 2 dias (Em dois em dois)</option>
+                    <option value="3">A cada 3 dias (Em três em três)</option>
+                    <option value="5">A cada 5 dias</option>
+                    <option value="7">Uma vez por semana (7 dias)</option>
+                    <option value="15">A cada 15 dias</option>
+                </select>
+            </div>
+
+            <div class="campo-total" style="margin-top: 10px;">
+                <label for="estValorMensal">Valor fixo que recebe APENAS no final do mês (R$):</label>
+                <input type="number" id="estValorMensal" placeholder="Ex: 50" value="50">
+            </div>
+
+            <div class="campo-total" style="margin-top: 10px;">
+                <label for="estDataAlvo">Até qual data calcular?</label>
+                <input type="date" id="estDataAlvo">
+            </div>
+        </div>
+        <button class="btn-estimar" onclick="calcularSimulacao()">Calcular Economias</button>
+        
+        <div class="resultado-box" id="resultadoBox">
+            <span id="resultadoTexto" style="font-size: 0.9rem; color: var(--texto-secundario);"></span>
+            <div class="resultado-val" id="resultadoSoma">R$ 0,00</div>
+        </div>
+    </div>
+
+    <!-- Criar Nova Meta -->
+    <div class="card-criar">
+        <h3>✨ Criar Nova Meta</h3>
+        <div class="grid-inputs">
+            <div class="campo-total">
+                <label for="novoNome">O que você quer comprar?</label>
+                <input type="text" id="novoNome" placeholder="Ex: Xbox 360, Celular, Caixa de Som">
+            </div>
+            <div class="campo-total" style="margin-top: 10px;">
+                <label for="novoAlvo">Quanto custa? (R$)</label>
+                <input type="number" id="novoAlvo" placeholder="Ex: 500" step="0.01">
+            </div>
+        </div>
+        <button onclick="criarMeta()">Adicionar Objetivo</button>
+    </div>
+
+    <!-- Guardar Dinheiro -->
+    <div class="card-guardar" id="secaoGuardar" style="display: none;">
+        <h3>🪙 Guardar Dinheiro</h3>
+        <div class="grid-inputs">
+            <div class="campo-total">
+                <label for="selecionarMeta">Escolha o Objetivo</label>
+                <select id="selecionarMeta"></select>
+            </div>
+            <div class="campo-total" style="margin-top: 10px;">
+                <label for="valorGuardar">Quanto guardou e quer somar na barrinha? (R$)</label>
+                <input type="number" id="valorGuardar" placeholder="Ex: 2.00" step="0.01">
+            </div>
+        </div>
+        <button class="btn-guardar" onclick="guardarDinheiro()">Depositar na Meta</button>
+    </div>
+
+    <!-- Lista de Objetivos Ativos -->
+    <div class="lista-metas">
+        <h3>Meus Objetivos</h3>
+        <div id="containerMetas"></div>
+    </div>
+</div>
+
+<script>
+    let metas = JSON.parse(localStorage.getItem('nexus_metas_solo')) || [];
+
+    window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => {
+            const loadingScreen = document.getElementById('loading-screen');
+            const appContainer = document.getElementById('appContainer');
+            
+            loadingScreen.style.opacity = '0';
+            appContainer.classList.add('app-visivel');
+            
+            setTimeout(() => {
+                loadingScreen.style.display = 'none';
+            }, 600);
+        }, 5000);
+    });
+
+    function colocarDataDeHoje() {
+        const hoje = new Date();
+        const ano = hoje.getFullYear();
+        const mes = String(hoje.getMonth() + 1).padStart(2, '0');
+        const dia = String(hoje.getDate()).padStart(2, '0');
+        document.getElementById('estDataAlvo').value = `${ano}-${mes}-${dia}`;
+    }
+
+    function calcularMediaValores(texto) {
+        let partes = texto.match(/\d+(\.\d+)?/g) || [];
+        if (partes.length === 0) return 0;
+        
+        let soma = 0;
+        partes.forEach(p => {
+            soma += parseFloat(p);
+        });
+        
+        return soma / partes.length;
+    }
+
+    function calcularSimulacao() {
+        const textoSoltos = document.getElementById('estValoresSoltos').value.trim();
+        const diasIntervalo = parseInt(document.getElementById('estIntervaloDias').value) || 2;
+        const valorMensalInput = parseFloat(document.getElementById('estValorMensal').value) || 0;
+        const dataAlvoStr = document.getElementById('estDataAlvo').value;
+
+        if (!textoSoltos || !dataAlvoStr) {
+            alert('Por favor, insira os valores de simulação e escolha a data!');
+            return;
+        }
+
+        const valorMedioSolto = calcularMediaValores(textoSoltos);
+
+        const dataHoje = new Date();
+        dataHoje.setHours(0,0,0,0);
+        const dataAlvo = new Date(dataAlvoStr);
+        dataAlvo.setHours(0,0,0,0);
+
+        const diferencaDias = Math.ceil((dataAlvo.getTime() - dataHoje.getTime()) / (1000 * 60 * 60 * 24));
+
+        if (diferencaDias < 0) {
+            alert('A data precisa ser no futuro!');
+            return;
+        }
+
+        const qtdDepositosSoltos = Math.floor(diferencaDias / diasIntervalo) + 1;
+        const totalSoltoCalculado = qtdDepositosSoltos * valorMedioSolto;
+
+        const qtdDepositosMensais = Math.floor(diferencaDias / 30) + 1;
+        const totalMensal = qtdDepositosMensais * valorMensalInput;
+
+        const totalGeral = totalSoltoCalculado + totalMensal;
+
+        const box = document.getElementById('resultadoBox');
+        const txt = document.getElementById('resultadoTexto');
+        const soma = document.getElementById('resultadoSoma');
+
+        txt.innerHTML = `<b>Análise Baseada em Média Inteligente:</b><br>
+        • Valor médio por depósito: <b>R$ ${valorMedioSolto.toFixed(2).replace('.',',')}</b><br>
+        • Dinheiro solto multiplicado a cada ${diasIntervalo} dias: <b>${qtdDepositosSoltos} vezes</b> (Total: R$ ${totalSoltoCalculado.toFixed(2).replace('.',',')})<br>
+        • Fixo de fim de mês (R$ ${valorMensalInput.toFixed(2).replace('.',',')}): entra <b>${qtdDepositosMensais} vezes</b><br>
+        Tempo total: <b>${diferencaDias} dias</b>`;
+        
+        soma.innerText = `R$ ${totalGeral.toFixed(2).replace('.', ',')}`;
+        box.style.display = 'block';
+    }
+
+    function atualizarInterface() {
+        const container = document.getElementById('containerMetas');
+        const secaoGuardar = document.getElementById('secaoGuardar');
+        const selectMeta = document.getElementById('selecionarMeta');
+        
+        container.innerHTML = '';
+        selectMeta.innerHTML = '';
+
+        if (metas.length === 0) {
+            container.innerHTML = `<div class="sem-metas">Você não tem metas ativas. Crie uma acima para começar!</div>`;
+            secaoGuardar.style.display = 'none';
+            return;
+        }
+
+        secaoGuardar.style.display = 'block';
+
+        metas.forEach((meta, index) => {
+            const option = document.createElement('option');
+            option.value = index;
+            option.innerText = meta.nome;
+            selectMeta.appendChild(option);
+
+            let porcentagem = (meta.atual / meta.alvo) * 100;
+            if (porcentagem > 100) porcentagem = 100;
+
+            const card = document.createElement('div');
+            card.className = 'meta-item';
+            card.innerHTML = `
+                <div class="meta-topo">
+                    <div class="meta-nome">🚀 ${meta.nome}</div>
+                    <div class="meta-valores">
+                        <span class="meta-atual">Arrecadado: R$ ${meta.atual.toFixed(2).replace('.',',')}</span>
+                        <span class="meta-alvo">/ Alvo: R$ ${meta.alvo.toFixed(2).replace('.',',')}</span>
+                    </div>
+                </div>
+                <div class="barra-progresso-bg">
+                    <div class="barra-progresso-preenchida" style="width: ${porcentagem}%"></div>
+                </div>
+                <div class="meta-detalhes">
+                    <span>${porcentagem.toFixed(0)}% do objetivo alcançado</span>
+                    <button class="btn-deletar" onclick="excluirMeta(${index})">Apagar meta</button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function criarMeta() {
+        const inputNome = document.getElementById('novoNome');
+        const inputAlvo = document.getElementById('novoAlvo');
+        
+        const nome = inputNome.value.trim();
+        const alvo = parseFloat(inputAlvo.value);
+
+        if (nome === '' || isNaN(alvo) || alvo <= 0) {
+            alert('Por favor, preencha o nome da meta e o valor correto!');
+            return;
+        }
+
+        metas.push({ nome: nome, alvo: alvo, atual: 0 });
+        salvarDados();
+        atualizarInterface();
+
+        inputNome.value = '';
+        inputAlvo.value = '';
+    }
+
+    function guardarDinheiro() {
+        const selectMeta = document.getElementById('selecionarMeta');
+        const inputValor = document.getElementById('valorGuardar');
+        
+        const indexMeta = parseInt(selectMeta.value);
+        const valor = parseFloat(inputValor.value);
+
+        if (isNaN(valor) || valor <= 0) {
+            alert('Insira um valor válido para guardar!');
+            return;
+        }
+
+        metas[indexMeta].atual += valor;
+        
+        salvarDados();
+        atualizarInterface();
+        inputValor.value = '';
+    }
+
+    function excluirMeta(index) {
+        if (confirm(`Quer mesmo excluir a meta "${metas[index].nome}"?`)) {
+            metas.splice(index, 1);
+            salvarDados();
+            atualizarInterface();
+        }
+    }
+
+    function salvarDados() {
+        localStorage.setItem('nexus_metas_solo', JSON.stringify(metas));
+    }
+
+    colocarDataDeHoje();
+    atualizarInterface();
+</script>
+
+</body>
+</html>
